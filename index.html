@@ -177,7 +177,11 @@
             </div>
           </div>
 
-          
+          <div class="flex justify-center mb-4">
+            <div class="w-28 h-28 flex items-center justify-center">
+              <img src="https://lh3.googleusercontent.com/d/1E9HTjJw0PVEORIqBLof8ifE1RLDk-2mF" alt="biMBA" class="w-full h-full object-contain drop-shadow" onerror="this.onerror=null; this.src='https://placehold.co/200x200/800000/ffffff?text=biMBA'">
+            </div>
+          </div>
           
           <div class="flex items-center justify-center gap-3 mb-3">
             <img src="/mascot-wave.gif" alt="Asisten biMBA AIUEO"
@@ -239,13 +243,13 @@
             <!-- Nama Unit (Searchable) -->
             <div class="space-y-2">
               <label class="block text-xs font-bold text-slate-700 uppercase">
-                1. Nama Unit biMBA <span class="text-red-500">*</span>
+                1. Nama Unit <span class="text-red-500">*</span>
               </label>
               <input type="hidden" id="unitName" value="">
               
               <div class="relative" id="comboboxWrapper">
                 <button type="button" id="comboboxTrigger" class="w-full p-3.5 bg-slate-50 border-2 border-slate-300 hover:border-[#800000] rounded-xl text-left flex items-center justify-between text-sm transition focus:ring-2 focus:ring-[#800000] shadow-sm cursor-pointer">
-                  <span id="comboboxSelectedText" class="truncate font-semibold text-slate-400">-- Pilih Nama Unit biMBA --</span>
+                  <span id="comboboxSelectedText" class="truncate font-semibold text-slate-400">-- Pilih Nama Unit --</span>
                   <span id="comboboxArrow" class="text-xs text-slate-500">▼</span>
                 </button>
 
@@ -288,10 +292,20 @@
             <!-- Tanggal Masuk -->
             <div class="space-y-1 pt-2">
               <label for="tglMasuk" class="block text-xs font-bold text-slate-700 uppercase">
-                4. Tanggal Masuk di biMBA <span class="text-red-500">*</span>
+                4. Tanggal Masuk <span class="text-red-500">*</span>
               </label>
               <input type="date" id="tglMasuk" class="w-full p-3 bg-slate-50 border rounded-xl text-sm font-medium outline-none focus:ring-2 focus:ring-[#800000]">
               <p id="err-tglMasuk" class="hidden text-xs font-semibold text-red-500">❌ Tanggal masuk wajib diisi.</p>
+            </div>
+
+            <!-- Email Aktif Unit -->
+            <div class="space-y-1 pt-2">
+              <label for="relawanEmail" class="block text-xs font-bold text-slate-700 uppercase">
+                5. Email Aktif Unit <span class="text-red-500">*</span>
+              </label>
+              <input type="email" id="relawanEmail" placeholder="Contoh: unit.bimba@gmail.com" class="w-full p-3 bg-slate-50 border rounded-xl text-sm font-medium outline-none focus:ring-2 focus:ring-[#800000]">
+              <p class="text-[11px] text-slate-500">Bukti bahwa pengajuan telah tercatat di sistem dan sedang diproses Tim Admin Operasional akan dikirim ke email unit ini.</p>
+              <p id="err-relawanEmail" class="hidden text-xs font-semibold text-red-500">❌ Masukkan alamat email aktif unit yang valid.</p>
             </div>
           </div>
         </section>
@@ -507,6 +521,7 @@
             <p class="text-[11px] text-amber-800 font-bold uppercase tracking-wider mb-0.5">Nomor Pengajuan</p>
             <p id="submissionIdDisplay" class="font-mono text-2xl font-black text-[#800000] tracking-wider">-</p>
             <p id="relawanSuccessDisplay" class="text-xs font-semibold text-slate-700 mt-1"></p>
+            <p id="emailSuccessDisplay" class="hidden text-[11px] font-semibold text-emerald-700 mt-2 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 inline-block"></p>
           </div>
           <button type="button" onclick="resetToNewSubmission()" class="w-full py-3.5 bg-[#800000] hover:bg-[#5a0000] text-white font-bold text-sm rounded-xl shadow-lg border border-amber-400 transition cursor-pointer">
             🏠 Buat Pengajuan Baru
@@ -621,7 +636,7 @@
     let isComboboxOpen = false;
 
     let formData = {
-      unitName: "", relawanName: "", jabatan: "", tglMasuk: "",
+      unitName: "", relawanName: "", jabatan: "", tglMasuk: "", relawanEmail: "",
       m1Tahun: "2026", m1Bulan: "Februari", m1Murid: "",
       m2Tahun: "2026", m2Bulan: "Maret", m2Murid: "",
       m3Tahun: "2026", m3Bulan: "April", m3Murid: "",
@@ -1146,12 +1161,15 @@
         const r = document.getElementById('relawanName').value.trim();
         const j = document.getElementById('jabatan').value;
         const t = document.getElementById('tglMasuk').value;
+        const em = document.getElementById('relawanEmail').value.trim().toLowerCase();
+        const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
         let ok = true;
         document.getElementById('err-unitName').classList.toggle('hidden', !!u); if (!u) ok = false;
         document.getElementById('err-relawanName').classList.toggle('hidden', !!r); if (!r) ok = false;
         document.getElementById('err-jabatan').classList.toggle('hidden', !!j); if (!j) ok = false;
         document.getElementById('err-tglMasuk').classList.toggle('hidden', !!t); if (!t) ok = false;
-        if (ok) { formData.unitName = u; formData.relawanName = r; formData.jabatan = j; formData.tglMasuk = t; }
+        document.getElementById('err-relawanEmail').classList.toggle('hidden', emailValid); if (!emailValid) ok = false;
+        if (ok) { formData.unitName = u; formData.relawanName = r; formData.jabatan = j; formData.tglMasuk = t; formData.relawanEmail = em; }
         return ok;
       } else if (s === 2) {
         const m1 = document.getElementById('m1Murid').value;
@@ -1198,6 +1216,7 @@
       document.getElementById('reviewContent').innerHTML = `
         <div class="p-2.5 bg-slate-50 border rounded-xl"><b>Unit:</b> ${d.unitName}</div>
         <div class="p-2.5 bg-slate-50 border rounded-xl"><b>Relawan:</b> ${d.relawanName} (${d.jabatan}) - Masuk: ${d.tglMasuk}</div>
+        <div class="p-2.5 bg-slate-50 border rounded-xl"><b>Email Unit:</b> ${d.relawanEmail}</div>
         <div class="p-2.5 bg-slate-50 border rounded-xl"><b>Murid 3 Bln:</b> ${d.m1Bulan} ${d.m1Tahun} (${d.m1Murid} MA) | ${d.m2Bulan} ${d.m2Tahun} (${d.m2Murid} MA) | ${d.m3Bulan} ${d.m3Tahun} (${d.m3Murid} MA)</div>
         <div class="p-2.5 bg-slate-50 border rounded-xl"><b>Status Sekarang:</b> ${d.rbSaatIni} / ${d.ktrSaatIni}</div>
         <div class="p-2.5 bg-slate-50 border rounded-xl"><b>Pengajuan:</b> ${d.pengajuanRb} / ${d.pengajuanKtr} (Rekomendasi: ${d.rekomendasi})</div>
@@ -1235,7 +1254,7 @@
           .withSuccessHandler(res => {
             showLoader(false);
             if (res && res.success) {
-              showSuccessView(res.submissionId, res.relawanName, res.unitName);
+              showSuccessView(res.submissionId, res.relawanName, res.unitName, res.emailTo || formData.relawanEmail);
             } else {
               btn.disabled = false;
               showSubmissionError((res && res.error) ? res.error : "Gagal menyimpan pengajuan.");
@@ -1259,7 +1278,7 @@
         const result = await response.json();
         showLoader(false);
         if (!response.ok || !result.success) throw new Error(result.message || 'Gagal menyimpan pengajuan.');
-        showSuccessView(result.submissionId, result.relawanName, result.unitName);
+        showSuccessView(result.submissionId, result.relawanName, result.unitName, result.emailTo || formData.relawanEmail);
       } catch (error) {
         showLoader(false);
         btn.disabled = false;
@@ -1274,13 +1293,18 @@
       box.classList.remove('hidden');
     }
 
-    function showSuccessView(id, rel, unit) {
+    function showSuccessView(id, rel, unit, email) {
       playSubmissionCompleteSound();
       document.getElementById('questForm').style.display = 'none';
       document.getElementById('progressContainer').style.display = 'none';
       document.getElementById('navButtons').style.display = 'none';
       document.getElementById('submissionIdDisplay').innerText = id;
       document.getElementById('relawanSuccessDisplay').innerText = `${rel} (${unit})`;
+      const emailEl = document.getElementById('emailSuccessDisplay');
+      if (emailEl && email) {
+        emailEl.innerHTML = `✉️ Bukti pengajuan tercatat &amp; sedang diproses Admin dikirim ke Email Unit: <b>${escapeHtml(email)}</b>`;
+        emailEl.classList.remove('hidden');
+      }
       document.getElementById('stage-success').style.display = 'block';
       const mascotAside = document.getElementById('mascotAside');
       if (mascotAside) mascotAside.style.display = 'flex';
@@ -1289,7 +1313,7 @@
 
     function resetToNewSubmission() {
       formData = {
-        unitName: "", relawanName: "", jabatan: "", tglMasuk: "",
+        unitName: "", relawanName: "", jabatan: "", tglMasuk: "", relawanEmail: "",
         m1Tahun: "2026", m1Bulan: "Februari", m1Murid: "",
         m2Tahun: "2026", m2Bulan: "Maret", m2Murid: "",
         m3Tahun: "2026", m3Bulan: "April", m3Murid: "",
@@ -1307,12 +1331,13 @@
 
       // Reset input form & pesan validasi
       document.getElementById('unitName').value = '';
-      document.getElementById('comboboxSelectedText').innerText = '-- Pilih Nama Unit biMBA --';
+      document.getElementById('comboboxSelectedText').innerText = '-- Pilih Nama Unit --';
       document.getElementById('comboboxSelectedText').className = 'truncate font-semibold text-slate-400';
-      ['relawanName', 'tglMasuk', 'm1Murid', 'm2Murid', 'm3Murid', 'jabatan', 'rbSaatIni', 'ktrSaatIni', 'pengajuanRb', 'pengajuanKtr'].forEach(id => {
+      ['relawanName', 'tglMasuk', 'relawanEmail', 'm1Murid', 'm2Murid', 'm3Murid', 'jabatan', 'rbSaatIni', 'ktrSaatIni', 'pengajuanRb', 'pengajuanKtr'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
+      document.getElementById('emailSuccessDisplay')?.classList.add('hidden');
       document.getElementById('m1Tahun').value = '2026';
       document.getElementById('m1Bulan').value = 'Februari';
       document.getElementById('m2Tahun').value = '2026';
