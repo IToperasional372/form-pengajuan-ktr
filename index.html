@@ -1254,7 +1254,7 @@
           .withSuccessHandler(res => {
             showLoader(false);
             if (res && res.success) {
-              showSuccessView(res.submissionId, res.relawanName, res.unitName, res.emailTo || formData.relawanEmail);
+              showSuccessView(res.submissionId, res.relawanName, res.unitName, res.emailTo || formData.relawanEmail, res.emailSent, res.emailReason);
             } else {
               btn.disabled = false;
               showSubmissionError((res && res.error) ? res.error : "Gagal menyimpan pengajuan.");
@@ -1278,7 +1278,7 @@
         const result = await response.json();
         showLoader(false);
         if (!response.ok || !result.success) throw new Error(result.message || 'Gagal menyimpan pengajuan.');
-        showSuccessView(result.submissionId, result.relawanName, result.unitName, result.emailTo || formData.relawanEmail);
+        showSuccessView(result.submissionId, result.relawanName, result.unitName, result.emailTo || formData.relawanEmail, result.emailSent, result.emailReason);
       } catch (error) {
         showLoader(false);
         btn.disabled = false;
@@ -1293,7 +1293,7 @@
       box.classList.remove('hidden');
     }
 
-    function showSuccessView(id, rel, unit, email) {
+    function showSuccessView(id, rel, unit, email, emailSent, emailReason) {
       playSubmissionCompleteSound();
       document.getElementById('questForm').style.display = 'none';
       document.getElementById('progressContainer').style.display = 'none';
@@ -1302,7 +1302,13 @@
       document.getElementById('relawanSuccessDisplay').innerText = `${rel} (${unit})`;
       const emailEl = document.getElementById('emailSuccessDisplay');
       if (emailEl && email) {
-        emailEl.innerHTML = `✉️ Bukti pengajuan tercatat &amp; sedang diproses Admin dikirim ke Email Unit: <b>${escapeHtml(email)}</b>`;
+        if (emailSent === false) {
+          emailEl.className = 'text-[11px] font-semibold text-amber-800 mt-2 bg-amber-100 border border-amber-300 rounded-xl px-3 py-1.5 inline-block';
+          emailEl.innerHTML = `⚠️ Pengajuan tercatat, namun notifikasi email ke <b>${escapeHtml(email)}</b> tertunda (${escapeHtml(emailReason || 'cek otorisasi MailApp / proxy Vercel')}).`;
+        } else {
+          emailEl.className = 'text-[11px] font-semibold text-emerald-700 mt-2 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 inline-block';
+          emailEl.innerHTML = `✉️ Bukti pengajuan tercatat &amp; sedang diproses Admin dikirim ke Email Unit: <b>${escapeHtml(email)}</b>`;
+        }
         emailEl.classList.remove('hidden');
       }
       document.getElementById('stage-success').style.display = 'block';
